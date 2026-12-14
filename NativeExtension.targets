@@ -1,0 +1,17 @@
+<Project>
+  <PropertyGroup Condition="'$(PublishAot)' == 'true' and '$(IlcInstructionSet)' == '' and ('$(RuntimeIdentifier)' == 'linux-x64' or '$(RuntimeIdentifier)' == 'win-x64')">
+    <!-- Deliberate AVX2 baseline; never infer release CPU features from the build host. -->
+    <IlcInstructionSet>x86-64-v3</IlcInstructionSet>
+  </PropertyGroup>
+  <Target Name="PublishMnxPlugin" AfterTargets="CopyNativeBinary"
+          Condition="'$(PublishAot)' == 'true' and '$(NativeLib)' == 'Shared'">
+    <PropertyGroup>
+      <_NativeSuffix Condition="$(RuntimeIdentifier.StartsWith('linux-'))">.so</_NativeSuffix>
+      <_NativeSuffix Condition="$(RuntimeIdentifier.StartsWith('win-'))">.dll</_NativeSuffix>
+    </PropertyGroup>
+    <Error Condition="'$(_NativeSuffix)' == ''"
+           Text="MNX native extensions are published for Linux or Windows." />
+    <Move SourceFiles="$(PublishDir)$(AssemblyName)$(_NativeSuffix)"
+          DestinationFiles="$(PublishDir)$(AssemblyName).mnxp" />
+  </Target>
+</Project>

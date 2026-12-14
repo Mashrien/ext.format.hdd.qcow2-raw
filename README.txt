@@ -1,0 +1,1 @@
+plugin will support QCOW2 and RAW[.img, .raw] virtual-drive formats

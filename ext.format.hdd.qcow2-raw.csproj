@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework><PluginVersionPrefix>1.1.0</PluginVersionPrefix>
+    <PluginCounterFile>$(MSBuildThisFileDirectory)BuildNumber.txt</PluginCounterFile>
+    <PluginBuildNumberReserved Condition="'$(PluginBuildNumber)' != ''">true</PluginBuildNumberReserved>
+    <PluginBuildNumber Condition="'$(PluginBuildNumber)' == ''">$([System.IO.File]::ReadAllText('$(PluginCounterFile)').Trim())</PluginBuildNumber>
+    <Version>$(PluginVersionPrefix).$(PluginBuildNumber)</Version>
+    <InformationalVersion>$(Version)</InformationalVersion>
+    <AssemblyVersion>$(Version)</AssemblyVersion>
+    <FileVersion>$(Version)</FileVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks><PublishAot>true</PublishAot>
+    <NativeLib>Shared</NativeLib><InvariantGlobalization>true</InvariantGlobalization>
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <Target Name="UsePatchedNativeAotPack" BeforeTargets="ProcessFrameworkReferences">
+    <ItemGroup>
+      <KnownILCompilerPack Condition="'%(KnownILCompilerPack.TargetFramework)' == 'net10.0' and $([MSBuild]::VersionLessThan('%(KnownILCompilerPack.ILCompilerPackVersion)', '10.0.14'))">
+        <ILCompilerPackVersion>10.0.14</ILCompilerPackVersion>
+      </KnownILCompilerPack>
+    </ItemGroup>
+  </Target>
+  <Import Project="NativeExtension.targets" />
+  <Import Project="PluginBuild.targets" />
+</Project>
